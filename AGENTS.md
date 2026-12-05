@@ -383,3 +383,16 @@ When hosted on a PaaS that follows the Heroku-style `$PORT` contract
 binds `0.0.0.0:$PORT`. See
 [`docs/operations/hosted-mode.md`](docs/operations/hosted-mode.md) for the
 required env, health probes, shutdown, and persistence caveats.
+
+## Kits first
+
+Before writing general-purpose code — EXIF/metadata, image or video rendering,
+hashing, journaled file moves, audio, LLM calls, caching, notifications,
+licensing, file watching, EPUB/CBZ, daemons, backups — use an existing kit.
+
+Catalog (need → kit, package, exported identifier):
+`/share/steve/code/kit-research/KITS.md`, online at
+https://github.com/spf13/kit-research/blob/main/KITS.md
+
+If a kit nearly does it, propose an additions-only kit change first: extend the
+kit (new exported function or option) instead of copying it into this repo.
