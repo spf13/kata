@@ -14,6 +14,35 @@ linters:
     - revive
     - gosec
     - modernize
+    - depguard
+    - forbidigo
+  settings:
+    # --- kits first (kit-research lint/kits-first.yml on branch spf13/kits-lint until merged) ---
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: '^fsnotify\.New(Buffered)?Watcher$'
+          msg: "use watchkit.New, see KITS.md"
+    depguard:
+      rules:
+        kits-first:
+          deny:
+            - pkg: github.com/sashabaranov/go-openai
+              desc: "use llmkit/chat or llmkit/decide, see KITS.md"
+            - pkg: github.com/openai/openai-go
+              desc: "use llmkit/chat or llmkit/decide, see KITS.md"
+            - pkg: github.com/rwcarlsen/goexif
+              desc: "use photokit/meta instead of goexif, see KITS.md"
+            - pkg: github.com/dsoprea/go-exif
+              desc: "use photokit/meta instead of dsoprea/go-exif, see KITS.md"
+            - pkg: github.com/evanoberholster/imagemeta
+              desc: "use photokit/meta instead of evanoberholster/imagemeta, see KITS.md"
+            - pkg: github.com/bep/imagemeta
+              desc: "use photokit/meta instead of bep/imagemeta, see KITS.md"
+            - pkg: github.com/spf13/keygrant-go
+              desc: "use licensekit.NewKeyGrant, see KITS.md"
+            - pkg: github.com/natefinch/atomic
+              desc: "use fileflow.ReplaceBytes or fileflow.ReplaceFunc, see KITS.md"
   exclusions:
     generated: lax
     paths:
@@ -23,6 +52,11 @@ linters:
         linters:
           - revive
         text: "package-comments:"
+      # Kits-first guard is app code only: test fakes import the banned clients.
+      - linters:
+          - depguard
+          - forbidigo
+        path: _test\.go
 formatters:
   enable:
     - gofmt

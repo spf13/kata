@@ -1,0 +1,74 @@
+# Kits-first lint guard for kata. Copy of kit-research/lint/kits-first.yml
+# on branch spf13/kits-lint until it merges. Change the canonical file there.
+
+# Kits-first lint guard — canonical fragment (golangci-lint v2, >= 2.15.0).
+# These files live on branch spf13/kits-lint until it merges; KITS.md is
+# already on main (7ea1871).
+# Rule source: products/kit-portfolio-review-final.md §5, rules L1, L5, L6,
+# L7, L10 (and L11 for the two bookit consumers). Only rules rated low or
+# medium false-positive risk are here; L9 (os.CreateTemp) and L12 (ffprobe)
+# are skipped as high risk — see lint/README.md.
+#
+# Usage, two ways:
+#   1. Standalone: golangci-lint run --config /path/to/kit-research/lint/kits-first.yml
+#   2. Merged: copy linters.settings.forbidigo / linters.settings.depguard
+#      into the repo's own .golangci.yml and enable both linters.
+#
+# Each message names the kit replacement. Apps retire a baseline hit by
+# deleting the hit, not by editing this file. New hits fail the run.
+
+version: "2"
+
+run:
+  # Apps only: test fixtures legitimately import the banned clients.
+  tests: false
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - forbidigo
+  settings:
+    forbidigo:
+      # Resolve selectors through go/types so an aliased import cannot dodge
+      # the rule. Matches call expressions only; arguments are invisible to
+      # forbidigo (that is why the exiftool rule was left to ruleguard).
+      analyze-types: true
+      forbid:
+        # L1 — watching is watchkit's job.
+        - pattern: '^fsnotify\.New(Buffered)?Watcher$'
+          msg: "use watchkit.New, see KITS.md"
+        # L11 — only ebookOrganizer and graphicNovelsOrganizer carry this
+        # pattern, in their own committed config. Kept commented here so a blind
+        # copy cannot flag a legitimate zip reader; the weekly scan fails if a
+        # bookit consumer's config loses the pattern.
+        # - pattern: '^zip\.OpenReader$'
+        #   msg: "use bookit/epub or bookit/comicarchive, see KITS.md"
+    depguard:
+      rules:
+        kits-first:
+          deny:
+            # L5 — LLM HTTP clients belong to llmkit.
+            - pkg: github.com/sashabaranov/go-openai
+              desc: "use llmkit/chat or llmkit/decide, see KITS.md"
+            - pkg: github.com/openai/openai-go
+              desc: "use llmkit/chat or llmkit/decide, see KITS.md"
+            # L6 — EXIF/imagemeta readers belong to photokit/meta.
+            - pkg: github.com/rwcarlsen/goexif
+              desc: "use photokit/meta instead of goexif, see KITS.md"
+            - pkg: github.com/dsoprea/go-exif
+              desc: "use photokit/meta instead of dsoprea/go-exif, see KITS.md"
+            - pkg: github.com/evanoberholster/imagemeta
+              desc: "use photokit/meta instead of evanoberholster/imagemeta, see KITS.md"
+            - pkg: github.com/bep/imagemeta
+              desc: "use photokit/meta instead of bep/imagemeta, see KITS.md"
+            # L7 — licensing is licensekit's job.
+            - pkg: github.com/spf13/keygrant-go
+              desc: "use licensekit.NewKeyGrant, see KITS.md"
+            # L10 — atomic overwrite is fileflow's D1 primitive.
+            - pkg: github.com/natefinch/atomic
+              desc: "use fileflow.ReplaceBytes or fileflow.ReplaceFunc, see KITS.md"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
